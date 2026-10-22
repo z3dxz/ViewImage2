@@ -23,21 +23,21 @@ typedef void (WINAPI * PFNGLGETPROGRAMIVPROC) (GLuint program, GLenum pname, GLi
 typedef void (WINAPI * PFNGLDELETESHADERPROC) (GLuint shader);
 typedef void (WINAPI * PFNGLDELETEPROGRAMPROC) (GLuint program);
 
-static PFNGLCREATESHADERPROC    glCreateShader_ptr    = nullptr;
-static PFNGLSHADERSOURCEPROC    glShaderSource_ptr    = nullptr;
-static PFNGLCOMPILESHADERPROC   glCompileShader_ptr   = nullptr;
-static PFNGLCREATEPROGRAMPROC   glCreateProgram_ptr   = nullptr;
-static PFNGLATTACHSHADERPROC    glAttachShader_ptr    = nullptr;
-static PFNGLLINKPROGRAMPROC     glLinkProgram_ptr     = nullptr;
-static PFNGLUSEPROGRAMPROC      glUseProgram_ptr      = nullptr;
+static PFNGLCREATESHADERPROC       glCreateShader_ptr       = nullptr;
+static PFNGLSHADERSOURCEPROC       glShaderSource_ptr       = nullptr;
+static PFNGLCOMPILESHADERPROC      glCompileShader_ptr      = nullptr;
+static PFNGLCREATEPROGRAMPROC      glCreateProgram_ptr      = nullptr;
+static PFNGLATTACHSHADERPROC       glAttachShader_ptr       = nullptr;
+static PFNGLLINKPROGRAMPROC        glLinkProgram_ptr        = nullptr;
+static PFNGLUSEPROGRAMPROC         glUseProgram_ptr         = nullptr;
 static PFNGLGETUNIFORMLOCATIONPROC glGetUniformLocation_ptr = nullptr;
-static PFNGLUNIFORM1IPROC       glUniform1i_ptr       = nullptr;
-static PFNGLUNIFORM1FPROC       glUniform1f_ptr       = nullptr;
-static PFNGLUNIFORM2FPROC       glUniform2f_ptr       = nullptr;
-static PFNGLGETSHADERIVPROC     glGetShaderiv_ptr     = nullptr;
-static PFNGLGETPROGRAMIVPROC    glGetProgramiv_ptr    = nullptr;
-static PFNGLDELETESHADERPROC    glDeleteShader_ptr    = nullptr;
-static PFNGLDELETEPROGRAMPROC   glDeleteProgram_ptr   = nullptr;
+static PFNGLUNIFORM1IPROC          glUniform1i_ptr          = nullptr;
+static PFNGLUNIFORM1FPROC          glUniform1f_ptr          = nullptr;
+static PFNGLUNIFORM2FPROC          glUniform2f_ptr          = nullptr;
+static PFNGLGETSHADERIVPROC        glGetShaderiv_ptr        = nullptr;
+static PFNGLGETPROGRAMIVPROC       glGetProgramiv_ptr       = nullptr;
+static PFNGLDELETESHADERPROC       glDeleteShader_ptr       = nullptr;
+static PFNGLDELETEPROGRAMPROC      glDeleteProgram_ptr      = nullptr;
 
 static bool g_BlurInitialized = false;
 static bool g_GL20Supported   = false;

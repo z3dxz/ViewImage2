@@ -9,8 +9,6 @@
 #include "../vendor/stb_image_write.h"
 #include <GL/gl.h>
 
-
-
 inline void FreeDatac(void*& b) {
 	if (b) {
 		free(b);

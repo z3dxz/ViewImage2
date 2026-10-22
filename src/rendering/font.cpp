@@ -214,17 +214,18 @@ void PlaceStringBuf(FT_Face face, int size0, const char* inputstr, uint32_t locX
 
     if(shadow) {
         struct ShadowPass { float dx; float dy; float alpha_mult; };
+        
         ShadowPass shadow_passes[] = {
-            // Harder core shadow
+            // Close shadow
             { 1.0f,  1.0f,  1.00f },
             { 2.0f,  2.0f,  0.75f },
             
-            // Mid-distance soft shadow
+            // Mid-distance shadow
             { 0.0f,  2.0f,  0.50f },
             { 2.0f,  0.0f,  0.50f },
             { 3.0f,  3.0f,  0.40f },
             
-            // Far outer glow/blur ring
+            // Far shadow
             { -1.0f, 3.0f,  0.25f },
             {  3.0f, 1.0f,  0.25f },
             {  1.0f, 4.0f,  0.20f },

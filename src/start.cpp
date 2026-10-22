@@ -131,6 +131,7 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
 	WNDCLASSEX wc = { 0 };
 	wc.cbSize = sizeof(WNDCLASSEX);
 	wc.hIcon = LoadIcon(hInstance, MAKEINTRESOURCE(IDI_ICON1));
+	wc.hbrBackground = NULL;
 	wc.lpszClassName = CLASS_NAME.c_str();
 	wc.lpfnWndProc = WndProc;
 	wc.style = CS_HREDRAW | CS_VREDRAW;
@@ -170,8 +171,7 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
 
 	// Initialize resources
 	
-
-	SetTimer(gp.hwnd, 1, (int)(1/60)+1, NULL);
+	SetTimer(gp.hwnd, 1, (int)((1.0f/60.0f)*1000.0f), NULL);
 
 	MSG msg{};
 
@@ -205,6 +205,9 @@ LRESULT CALLBACK CheckEssential(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpara
 			lpMMI->ptMinTrackSize.x = 505*gp.uiscale;
 			lpMMI->ptMinTrackSize.y = 220*gp.uiscale;
 			break;
+		}
+		case WM_ERASEBKGND: {
+			return 1;
 		}
 		case WM_TIMER: {
 			PerformRedraw(&gp);

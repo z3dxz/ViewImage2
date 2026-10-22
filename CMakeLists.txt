@@ -17,6 +17,7 @@ set(CMAKE_EXE_LINKER_FLAGS "-static-libgcc -static-libstdc++ -static")
 file(GLOB_RECURSE SRC_FILES src/*.cpp src/*.c "reswin/View Image.rc")
 
 # ---------------------------------- Resources ------------------------------------
+
 file(GLOB_RECURSE ASSET_FILES "res/*")
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(CMakeRC)
