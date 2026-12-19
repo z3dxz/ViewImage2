@@ -58,10 +58,11 @@ static GLuint CompileBlurShader() {
     uniform vec2 u_dir;
 
     vec4 sampleTex(vec2 uv) {
-        float outOfBounds = step(uv.x, 0.0) + step(u_maxUV.x, uv.x) + 
-                            step(uv.y, 0.0) + step(u_maxUV.y, uv.y);
-        
-        return mix(texture2D(u_texture, uv), vec4(0.4, 0.4, 0.4, 1.0), step(1.0, outOfBounds));
+        if (uv.x < 0.0 || uv.x > u_maxUV.x || uv.y < 0.0 || uv.y > u_maxUV.y) {
+            return vec4(0.4, 0.4, 0.4, 1.0);
+        }
+        vec2 halfTexel = 0.5 * u_texelSize;
+        return texture2D(u_texture, clamp(uv, halfTexel, u_maxUV - halfTexel));
     }
 
     void main() {

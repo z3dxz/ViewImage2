@@ -134,7 +134,7 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
 	wc.hbrBackground = NULL;
 	wc.lpszClassName = CLASS_NAME.c_str();
 	wc.lpfnWndProc = WndProc;
-	wc.style = CS_HREDRAW | CS_VREDRAW;
+	wc.style = CS_HREDRAW | CS_VREDRAW | CS_OWNDC;
 
 	RegisterClassEx(&wc);
 
@@ -165,20 +165,31 @@ int WINAPI WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _
 
 	QueryAeroMode(false);
 
+	// Initialize Resources
 	if (!Initialization(&gp, argc, argv)) {
 		return 0;
 	}
 
-	// Initialize resources
-	
-	SetTimer(gp.hwnd, 1, (int)((1.0f/60.0f)*1000.0f), NULL);
-
 	MSG msg{};
 
-	while (GetMessage(&msg, 0, 0, 0)) {
-		TranslateMessage(&msg);
-		DispatchMessage(&msg);
-		
+	bool running = true;
+
+	while (running) {
+		while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) {
+			if (msg.message == WM_QUIT) {
+				running = false;
+				break;
+			}
+			TranslateMessage(&msg);
+			DispatchMessage(&msg);
+    	}
+
+		PerformWASDMagic(&gp);
+
+		int pr = PerformRedraw(&gp);
+		if(!pr) {
+			MsgWaitForMultipleObjects(0, NULL, FALSE, 1, QS_ALLINPUT);
+		}
 	}
 	return 0;
 }
@@ -209,15 +220,11 @@ LRESULT CALLBACK CheckEssential(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpara
 		case WM_ERASEBKGND: {
 			return 1;
 		}
-		case WM_TIMER: {
-			PerformRedraw(&gp);
-			break;
-		}
 		case WM_SIZE: {
 			Size(&gp);
 			break;
 		}
-		case 0x031E: {
+		case 0x031E: { // Desktop comp changed
 			bool enabledtodisable = gp.aeromode&&(!SupportsAero());
 			if(enabledtodisable) {
 				gp.aeromode = false;
@@ -315,11 +322,6 @@ LRESULT CALLBACK WndProcNormal(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam
 
 		DwmDarken(hwnd);
 
-		break;
-	}
-	case WM_TIMER: {
-
-		PerformWASDMagic(&gp);
 		break;
 	}
 	case WM_DROPFILES: {

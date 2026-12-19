@@ -67,7 +67,7 @@ static LRESULT CALLBACK DialogProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lp
         old_proc = (WNDPROC)SetWindowLongPtr(gslider, GWLP_WNDPROC, (LONG_PTR)SliderProc);
 
         // nonreplace image
-        RedrawSurface(m);
+        RedrawForce(m);
         return FALSE;
     }
     case WM_HSCROLL: {
@@ -80,7 +80,7 @@ static LRESULT CALLBACK DialogProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lp
                 ConfirmEffect();
 
                 m->isImagePreview = false;
-                RedrawSurface(m, true);
+                RedrawForce(m, true);
                 if (m->imagepreview) {
                     FreeData(m->imagepreview);
                 }
@@ -89,7 +89,7 @@ static LRESULT CALLBACK DialogProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lp
             }
             case IDCANCEL: {
                 m->isImagePreview = false;
-                RedrawSurface(m, true);
+                RedrawForce(m, true);
                 if (m->imagepreview) {
                     FreeData(m->imagepreview);
                 }
@@ -100,7 +100,7 @@ static LRESULT CALLBACK DialogProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lp
         break;
     case WM_CLOSE: {
         m->isImagePreview = false;
-        RedrawSurface(m, true);
+        RedrawForce(m, true);
         if (m->imagepreview) {
             FreeData(m->imagepreview);
         }
@@ -155,7 +155,7 @@ LRESULT CALLBACK SliderProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 
         ApplyEffectToBuffer(pos);
 
-        RedrawSurface(m, true);
+        RedrawForce(m, true);
         
 		return 0;
     }

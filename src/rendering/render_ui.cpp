@@ -12,7 +12,6 @@
 
 
 void RenderToolbarIcon(GlobalParams* m, int index, int locationX, uint32_t color, uint32_t selectedColor) {
-
 	ToolbarButtonItem* item = &m->toolbartable[index];
 
 	int offsetX = item->indexX;
@@ -653,5 +652,4 @@ void DrawGUI(GlobalParams* m) {
 	SetWindowText(m->hwnd, titlebar_string.c_str());
 
 	DeInitializeRenderOperations();
-
 }

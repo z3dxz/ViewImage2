@@ -231,7 +231,7 @@ void PlaceStringBuf(FT_Face face, int size0, const char* inputstr, uint32_t locX
             {  1.0f, 4.0f,  0.20f },
             {  4.0f, 2.0f,  0.20f }
         };
-
+        
         for(const auto& pass : shadow_passes) {
 
             uint8_t shadow_a = (uint8_t)(base_shadow_alpha * pass.alpha_mult * 255.0f);

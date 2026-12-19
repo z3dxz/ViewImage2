@@ -10,7 +10,7 @@ struct ImageUpdateRgn {
 };
 
 void RedrawSurface(GlobalParams* m, bool image_update = false, ImageUpdateRgn rgn = {0, 0, 0, 0, 0, 0});
-void PerformRedraw(GlobalParams* m);
+int PerformRedraw(GlobalParams* m);
 
 void RedrawForce(GlobalParams* m, bool image_update = false, ImageUpdateRgn rgn = {0, 0, 0, 0, 0, 0});
 

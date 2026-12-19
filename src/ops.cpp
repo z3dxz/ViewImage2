@@ -67,8 +67,6 @@ bool DwmExtend(HWND hwnd, int topHeight) {
     return SUCCEEDED(hr);
 }
 
-
-
 bool DeleteDirectory(const char* directoryPath) {
 	return std::filesystem::remove_all(directoryPath);
 }
@@ -454,15 +452,6 @@ uint32_t lerp_u32(uint32_t c1, uint32_t c2, uint32_t a)
     return (rb1 & 0x00FF00FF) | ((ag1 & 0x00FF00FF) << 8);
 }
 
-const int TABLE_SIZE = 256;
-
-float gamma_table[TABLE_SIZE];
-
-void init_gamma_table(float gamma) {
-	for (int i = 0; i < TABLE_SIZE; ++i) {
-		gamma_table[i] = (i / 255.0f)*(i / 255.0f);
-	}
-}
 
 bool AutoAdjustLevels(GlobalParams* m, uint32_t* buffer, double sigma) {
 	// temporary blurred image buffer
@@ -556,6 +545,15 @@ bool AutoAdjustLevels(GlobalParams* m, uint32_t* buffer, double sigma) {
 }
 
 
+const int TABLE_SIZE = 256;
+
+float gamma_table[TABLE_SIZE];
+
+void init_gamma_table(float gamma) {
+	for (int i = 0; i < TABLE_SIZE; ++i) {
+		gamma_table[i] = (i / 255.0f)*(i / 255.0f);
+	}
+}
 
 uint32_t multiplyColors(uint32_t color1, uint32_t color2) {
     uint8_t a1 = (color1 >> 24) & 0xFF;
@@ -777,7 +775,7 @@ FT_Face LoadFont(GlobalParams* m, std::string fontA) {
 			MessageBox(m->hwnd, "Failed to initialize FreeType library\n", "Error", MB_OK | MB_ICONERROR);
 			return nullptr;
 		}
-		FT_Library_SetLcdFilter(ft, FT_LCD_FILTER_MAX);
+		FT_Library_SetLcdFilter(ft, FT_LCD_FILTER_LEGACY);
 		alreadyInit = true;
 	}
 	
@@ -809,7 +807,7 @@ FT_Face LoadFontMemory(GlobalParams* m, const void* start, long size) {
             MessageBox(m->hwnd, "Failed to initialize FreeType library\n", "Error", MB_OK | MB_ICONERROR);
             return nullptr;
         }
-        FT_Library_SetLcdFilter(ft, FT_LCD_FILTER_MAX);
+        FT_Library_SetLcdFilter(ft, FT_LCD_FILTER_LEGACY);
         alreadyInit = true;
     }
 
@@ -874,8 +872,6 @@ int opsPlaceStringGreyscaleSoftware(GlobalParams* m, int size, const char* input
 	}
 	return 1;
 }
-
-
 
 int opsPlaceStringLCDSoftware(GlobalParams* m, int size, const char* inputstr, uint32_t locX, uint32_t locY, uint32_t color, void* mem, int bufwidth, int bufheight, void* fromBuffer) {
 	

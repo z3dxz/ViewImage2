@@ -32,7 +32,6 @@ void ResizeBuffers(GlobalParams* m) {
 	m->rlheight = newHeight;
 }
 
-
 void TurnOnLoad(GlobalParams* m) {
 	if(m->loading) {
 		return;
@@ -69,7 +68,7 @@ void ResetCoordinates(GlobalParams* m) {
 
 
 void Size(GlobalParams* m) {
-	// go back to this
+	// go back to this :) i did 
 	ResizeBuffers(m);
 	autozoom(m);
 	RedrawSurface(m);
@@ -565,6 +564,7 @@ int PerformCasedBasedOperation(GlobalParams* m, uint32_t id) {
 		// image info
 		
 		ShowMyInformation(m);
+
 		return 0;
 	}
 	}
@@ -763,11 +763,8 @@ bool MouseDown(GlobalParams* m) {
 	return 0;
 }
 
-
-
 void TurnOnDraw(GlobalParams* m) {
 	if (!m->drawmousedown) {
-		//m->SetLastMouseForWASDInputCaptureProtectionLock = true;
 		m->drawmousedown = true;
 	}
 }
@@ -1235,8 +1232,9 @@ void MouseMove(GlobalParams* m, bool isCalledWhenMouseAcuallyMoved){
 		SetCursor(realcursor);
 	}
 	ShowCursor(TRUE);
-	
 }
+
+
 GlobalParams* m_proc;
 INT_PTR CALLBACK DialogProc(HWND hwndDlg, UINT umsg, WPARAM wparam, LPARAM lparam) {
 	switch (umsg) {
@@ -1372,8 +1370,6 @@ void createUndoStep(GlobalParams* m, bool async) {
 
 	TurnOffLoad(m);
 }
-
-
 
 void UndoBus(GlobalParams* m) {
 	if (m->drawmousedown) {
@@ -1545,8 +1541,6 @@ void KeyDown(GlobalParams* m, WPARAM wparam, LPARAM lparam) {
 		return;
 	}
 
-
-
 	if (wparam == VK_F11) {
 		ToggleFullscreen(m);
 	}
@@ -1706,7 +1700,6 @@ void MouseUp(GlobalParams* m) {
 		}
 	}
 
-	m->isSize = false;
 	TurnOffDraw(m);
 	MouseMove(m, false);
 }
@@ -1783,8 +1776,6 @@ void RightDownCases(GlobalParams* m){
 					return true;
 				},40,1, &m->redo_menucondition, true
 			},
-
-			
 
 			{"Apply annotations",
 			[m]() -> bool {

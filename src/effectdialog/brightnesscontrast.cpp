@@ -103,7 +103,7 @@ static LRESULT CALLBACK DialogProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lp
         SendMessage(cslider, TBM_SETPOS, TRUE, 0);
 
 		// nonreplace image
-        RedrawSurface(m);
+        RedrawForce(m);
         return FALSE;
     }
     case WM_HSCROLL: {
@@ -118,7 +118,7 @@ static LRESULT CALLBACK DialogProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lp
 
         ApplyEffectToBuffer(brightness, contrast);
         
-        RedrawSurface(m, true);
+        RedrawForce(m, true);
 
         return TRUE;
     }
@@ -130,7 +130,7 @@ static LRESULT CALLBACK DialogProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lp
             ConfirmEffect();
 
             m->isImagePreview = false;
-            RedrawSurface(m, true);
+            RedrawForce(m, true);
             if (m->imagepreview) {
                 FreeData(m->imagepreview);
             }
@@ -139,7 +139,7 @@ static LRESULT CALLBACK DialogProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lp
         }
         case IDCANCEL: {
             m->isImagePreview = false;
-            RedrawSurface(m, true);
+            RedrawForce(m, true);
             if (m->imagepreview) {
                 FreeData(m->imagepreview);
             }
@@ -149,7 +149,7 @@ static LRESULT CALLBACK DialogProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lp
         break;
     case WM_CLOSE: {
         m->isImagePreview = false;
-        RedrawSurface(m, true);
+        RedrawForce(m, true);
         if (m->imagepreview) {
             FreeData(m->imagepreview);
         }

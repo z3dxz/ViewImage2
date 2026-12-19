@@ -86,9 +86,6 @@ uint32_t change_alpha(uint32_t color, uint8_t new_alpha);
 
 bool AutoAdjustLevels(GlobalParams* m, uint32_t* buffer, double sigma);
 
-
-
-
 std::string ExePath();
 void initfontfolder(GlobalParams* m);
 FT_Face LoadFont(GlobalParams* m, std::string fontA);

@@ -1,3 +1,5 @@
+// opengl.cpp
+
 #include <iostream>
 #include <string>
 #include <cmath>
@@ -5,7 +7,7 @@
 #include <gl/gl.h>
 #include "../headers/ops.hpp"
 #include "render_ui.hpp"
-#define REDRAW_PADDING 4
+#define REDRAW_PADDING 2
 
 unsigned int imgdatatxt = 0;
 unsigned int checkertxt = 0;
@@ -34,7 +36,7 @@ GLAtlasTxt LoadOpenGLImage(void* memory, int size) {
     
     if (c != 4) {
         std::cerr << "Only 4-channel textures are supported\n";
-        free(img); 
+        stbi_image_free(img); 
         return {0, 0, false};
     }
 
@@ -280,11 +282,13 @@ ImageUpdateRgn region = {false, false, 0,0,0,0};
 
 void RedrawScene(GlobalParams* m);
 
-void PerformRedraw(GlobalParams* m){
+int PerformRedraw(GlobalParams* m){
     if(redraw_timer>0) {
         redraw_timer--;
         RedrawScene(m);
+        return 1;
     }
+    return 0;
 }
 
 void RedrawSurface(GlobalParams* m, bool image_update, ImageUpdateRgn rgn) {
@@ -353,6 +357,7 @@ void RedrawScene(GlobalParams* m) {
     DrawImage(m);
     DrawGUI(m);
     SwapBuffers(m->hdc);
+    glFinish();
 
     glMatrixMode(GL_MODELVIEW);
     glPopMatrix();

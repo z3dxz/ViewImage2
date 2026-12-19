@@ -128,7 +128,7 @@ static void ApplyEffectToBuffer(void* fromBuffer, void* toBuffer) {
     memcpy(toBuffer, fromBuffer, m->imgwidth * m->imgheight * 4);
     opsPlaceStringBufferSoftware(m, m->sizetextvar, text.c_str(), m->locationXtextvar, m->locationYtextvar, InvertCC(textColor, true), toBuffer, m->imgwidth, m->imgheight, fromBuffer);
     
-    RedrawSurface(m, true);
+    RedrawForce(m, true);
 }
 
 static void ConfirmEffect() {
@@ -197,7 +197,7 @@ void UpdateImage(GlobalParams* m) {
 void freeness() {
      m->drawtext_access_dialog_hwnd = 0;
     m->isImagePreview = false;
-    RedrawSurface(m, true);
+    RedrawForce(m, true);
     if (m->imagepreview) {
         FreeData(m->imagepreview);
     }
@@ -249,7 +249,7 @@ static LRESULT CALLBACK DialogProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lp
 
             InitDialogControls(hwnd);
 
-            RedrawSurface(m, true);
+            RedrawForce(m, true);
             didinit = true;
             UpdateImage(m);
             PerformDrawTextRealignment();

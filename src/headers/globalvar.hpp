@@ -99,14 +99,7 @@ struct GlobalParams {
 	int rlheight;
 	int imgwidth;
 	int imgheight;
-
-	int widthos; // for toolbar size
-	int heightos;
-	int channelos;
-
-	int menu_atlas_SizeX;
-	int menu_atlas_SizeY;
-
+	
 	// settings
 	const int iconSize = 30; // the real width is 31 because 1 px divider in memory
 	int toolheight = 44;
@@ -147,9 +140,7 @@ struct GlobalParams {
 	
 	POINT LockmPos;
 
-	bool isSize;
-
-	int lastK; // wasd magic and draw
+	int lastK; // draw last mouse coordinate
 	int lastV;
 		
 	// Slider
@@ -158,10 +149,6 @@ struct GlobalParams {
 
 	bool fullscreen = false;
 	WINDOWPLACEMENT wpPrev;
-
-	// iterators
-	std::vector<uint32_t> ith, itv;
-
 
 	bool isMenuState = false;
 
@@ -226,11 +213,6 @@ struct GlobalParams {
 	// For WASD Protection ONLY
 	float wasdX = 0;
 	float wasdY = 0;
-	bool SetLastMouseForWASDInputCaptureProtectionLock = false;
-
-	bool isJoystick = false;
-	JOYINFOEX joyInfoEx;
-	UINT joystickID = JOYSTICKID1;
 
 	HWND drawtext_access_dialog_hwnd;
 	int locationXtextvar = 0;
@@ -258,7 +240,7 @@ struct GlobalParams {
 
 	bool undo_menucondition = false;
 	bool redo_menucondition = false;
-	bool isimage_menucondition = false;	
+	bool isimage_menucondition = false;
 	
 	LARGE_INTEGER previousTime;
 	LARGE_INTEGER frequency; // for wasd magic
@@ -273,9 +255,6 @@ struct GlobalParams {
 	POINT mpos;
 	POINT mrawpos;
 	POINT gmpos;
-
-
-
 };	
 
 
