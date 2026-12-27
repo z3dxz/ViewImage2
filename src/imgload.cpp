@@ -14,87 +14,90 @@ bool CheckIfStandardFile(const char* filepath) {
 		|| isFile(filepath, ".pmn"));
 }
 
+struct BitmapReturn {
+	bool success;
+	std::string error;
+	int width;
+	int height;
+	void* data;
+};
 
-std::string ReplaceBitmapAndMetrics(GlobalParams* m, void*& buffer, const char* standardPath, int* w, int* h) {
-	// clean up
-	if (buffer) {
-		FreeData(buffer);
-		buffer = 0;
-	}
-	*w = 0;
-	*h = 0;
-	// im really sorry to say that channels varriable, you don't really matter
-	// unlike the image width and image height, you just get deallocated automatically
-	// by the stack once this function reaches the end of its scope
-	// i know you are just an int, but im sorry you are not a necessity for the
-	// rest of the program
+BitmapReturn SnapBitmapFromFile(GlobalParams* m, const char* standardPath) {
+
+	void* data;
+
 	int channels;
 
 	if(CheckIfStandardFile(standardPath)){
-		buffer = stbi_load(standardPath, w, h, &channels, 4);
+		int w, h;
+		data = stbi_load(standardPath, &w, &h, &channels, 4);
 		
-		if (!buffer) {
+		if (!data) {
 			std::string er = "Error loading image data " + std::string(standardPath);
-			return er;
+			return {0, er, 0, 0, 0};
 		}
-		InvertAllColorChannels((uint32_t*)buffer, *w, *h);
+		InvertAllColorChannels((uint32_t*)data, w, h);
+		return {1, "", w, h, data};
 	}
-	else {
-		if (isFile(standardPath, ".sfbb")) {
-			buffer = decodesfbb(standardPath, w, h);
 
-			if (!buffer) {
-				buffer = 0;
-				return "Error loading SFBB image data";
-			}
-		}
-		else if(isFile(standardPath, ".ico")) {
-			buffer = decodeico(standardPath, w, h);
-			if(!buffer) {
-				buffer = 0;
-				return "Error loading ICO image data";
-			}
-		}
-		else if (isFile(standardPath, ".svg")) {
-#ifdef _SVG
-			buffer = decodesvg(standardPath, w, h);
-#else
-			MessageBox(0, "SVG Support is disabled on this build", "No SVG Support enabled", MB_OK);
-#endif
+	if (isFile(standardPath, ".sfbb")) {
+		int w, h;
+		data = decodesfbb(standardPath, &w, &h);
 
-
-			if (!buffer) {
-				buffer = 0;
-				return "Error loading SVG image data";
-			}
-
+		if (!data) {
+			return {0, "Error loading SFBB image data", 0, 0, 0};
 		}
-		else if (isFile(standardPath, ".m45")) {
-			buffer = decode_m45(standardPath, w, h);
-
-			if (!buffer) {
-				buffer = 0;
-				return "Error loading M45 image data";
-			}
-			InvertAllColorChannels((uint32_t*)buffer, *w, *h);
-		}
-		else if (isFile(standardPath, ".irbo")) {
-			buffer = decodeirbo(standardPath, w, h);
-
-			if (!buffer) {
-				buffer = 0;
-				return "Error loading IRBO image data";
-			}
-			InvertAllColorChannels((uint32_t*)buffer, *w, *h);
-		}
-		else {
-			std::string er = "File is in an unsupported format";
-			return er;
-		}
+		return {1, "", w, h, data};
 	}
-	//ConvertToPremultipliedAlpha((uint32_t*)buffer, *w, *h);
+	else if(isFile(standardPath, ".ico")) {
+		int w, h;
+		data = decodeico(standardPath, &w, &h);
+		if(!data) {
+			return {0, "Error loading ICO image data", 0, 0, 0};
+		}
+		return {1, "", w, h, data};
+	}
+	else if (isFile(standardPath, ".svg")) {
+		int w, h;
 
-	return "Success";
+				#ifdef _SVG
+		data = decodesvg(standardPath, &w, &h);
+		
+		if (!data) {
+			return {0, "Error loading SVG image data", 0, 0, 0};
+		}
+		
+		return {1, "", w, h, data};
+				#else
+		return {0, "SVG Support is disabled on this build", 0, 0, 0};
+				#endif
+
+
+	}
+	else if (isFile(standardPath, ".m45")) {
+		int w, h;
+		data = decode_m45(standardPath, &w, &h);
+
+		if (!data) {
+			return {0, "Error loading M45 image data", 0, 0, 0};
+		}
+
+		InvertAllColorChannels((uint32_t*)data, w, h);
+		return {1, "", w, h, data};
+	}
+	else if (isFile(standardPath, ".irbo")) {
+		int w, h;
+		data = decodeirbo(standardPath, &w, &h);
+
+		if (!data) {
+			return {0, "Error loading IRBO image data", 0, 0, 0};
+		}
+
+		InvertAllColorChannels((uint32_t*)data, w, h);
+		
+		return {1, "", w, h, data};
+	}
+	return {0, "File is in an unrecognized format", 0, 0, 0};
 }
 
 
@@ -222,7 +225,19 @@ bool doIFSave(GlobalParams* m) {
 	return true;
 }
 
+
 bool AllocateBlankImage(GlobalParams* m, uint32_t color) {
+
+	
+	int bimgw = 1280;
+	int bimgh = 720;
+
+    if(!CheckOpenGLCompat(m, bimgw, bimgh)) {
+		bimgw = 64;
+		bimgh = 64;
+		MessageBox(0, "The image has been resized to 64x64 pixels for now", "Notice", MB_OK);
+    }
+
 	if (!doIFSave(m)) {
 		TurnOffLoad(m);
 		return false;
@@ -249,8 +264,6 @@ bool AllocateBlankImage(GlobalParams* m, uint32_t color) {
 
 	// put thing here
 
-	int bimgw = 1280;
-	int bimgh = 720;
 	
 	m->imgwidth = bimgw;
 	m->imgheight = bimgh;
@@ -288,6 +301,26 @@ LoadImageResult OpenImageFromPath(GlobalParams* m, std::string kpath, bool isLef
 		return LI_NotReady;
 	}
 
+	BitmapReturn image = SnapBitmapFromFile(m, kpath.c_str());
+
+	if(!image.success || !image.data) {
+		m->shouldSaveShutdown = false;
+		TurnOffLoad(m);
+		if(image.data) FreeData(image.data);
+		MessageBox(m->hwnd, image.error.c_str(), "Error with image load", MB_OK | MB_ICONERROR);
+		ResetCoordinates(m);
+		return LI_Failed;
+	}
+
+	// Test here
+	if(!CheckOpenGLCompat(m, image.width, image.height)) {
+		MessageBox(m->hwnd, "Texture exceeds max OpenGL texture size", "Error with image load", MB_OK | MB_ICONERROR);
+		return LI_Failed;
+	}
+
+	// Do it -->
+
+	// clear properties
 	m->undoData.clear();
 	m->undoStep = 0;
 	m->drawmode = false;
@@ -296,7 +329,7 @@ LoadImageResult OpenImageFromPath(GlobalParams* m, std::string kpath, bool isLef
 	if (!isLeftRight) {
 		clear_kvector();
 	}
-	
+
 	TurnOnLoad(m);
 
 	// nonreplace image
@@ -311,24 +344,14 @@ LoadImageResult OpenImageFromPath(GlobalParams* m, std::string kpath, bool isLef
 		FreeData(m->imgoriginaldata);
 	}
 
-	std::string error = ReplaceBitmapAndMetrics(m, m->imgdata, kpath.c_str(), &m->imgwidth, &m->imgheight);
-	if(error !=  "Success") {
-		m->shouldSaveShutdown = false;
-		TurnOffLoad(m);
-		std::string title = "Failed to load ";
-		title += m->fpath;
-		MessageBox(m->hwnd, error.c_str(), title.c_str(), MB_OK | MB_ICONERROR);
-		//m->fpath = "";
-		ResetCoordinates(m);
-
-		return LI_Failed;
-	}
+	m->imgdata = image.data;
+	m->imgwidth = image.width;
+	m->imgheight = image.height;
 
 	if(!m->imgdata) {
 		MessageBox(m->hwnd, "Unknown Error", "Failed to load", MB_OK | MB_ICONERROR);
 	}
 
-	// Success
 	m->imgoriginaldata = vismalloc(m->imgwidth * m->imgheight * 4, "New Image");
 	memcpy(m->imgoriginaldata, m->imgdata, m->imgwidth * m->imgheight * 4);
 	autozoom(m);
@@ -375,5 +398,5 @@ void PrepareOpenImage(GlobalParams* m) {
 
 	if (res != "Invalid") {
 		OpenImageFromPath(m, res, false);
-	} 
+	}
 }

@@ -21,11 +21,15 @@ int ShowGaussianDialog(GlobalParams* m0) {
 }
 
 static void ApplyEffectToBuffer(float amount) {
+    TurnOnLoad(m);
+
     uint32_t* from = (uint32_t*)m->imgdata;
     uint32_t* to = (uint32_t*)m->imagepreview;
     
     // gaussian B previously
     gaussian_blur_real(from, to, m->imgwidth, m->imgheight, amount, m->imgwidth, m->imgheight, 0, 0);
+    
+    TurnOffLoad(m);
 }
 
 static void ConfirmEffect() {
@@ -153,8 +157,8 @@ LRESULT CALLBACK SliderProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 
 		SendMessage(hwnd, TBM_SETPOS, TRUE, pos);
 
+        
         ApplyEffectToBuffer(pos);
-
         RedrawForce(m, true);
         
 		return 0;

@@ -1,8 +1,10 @@
+
+cmake_minimum_required(VERSION 3.24)
+
 include(FetchContent)
 
 add_compile_definitions(_SVG)
 
-cmake_minimum_required(VERSION 3.24)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_C_STANDARD 11)
@@ -39,6 +41,7 @@ FetchContent_MakeAvailable(lunasvg)
 
 
 find_library(SHLWAPI_LIB shlwapi)
+find_library(WINMM_LIB winmm)
 find_package(OpenGL REQUIRED)
 
 if(CMAKE_BUILD_TYPE STREQUAL "MinSizeRel")
@@ -62,5 +65,5 @@ target_compile_definitions(viewimage PRIVATE BUILD_TYPE="$<CONFIG>" BUILD_SYSTEM
 set_target_properties(viewimage PROPERTIES OUTPUT_NAME "ViewImage")
 
 # Link the library to the target
-target_link_libraries(viewimage PRIVATE ${SHLWAPI_LIB} Freetype::Freetype OpenGL::GL)
+target_link_libraries(viewimage PRIVATE ${SHLWAPI_LIB} ${WINMM_LIB} Freetype::Freetype OpenGL::GL)
 target_link_libraries(viewimage PRIVATE lunasvg program_assets)

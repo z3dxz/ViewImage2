@@ -196,36 +196,28 @@ void extractRGB(uint32_t color, uint8_t& red, uint8_t& green, uint8_t& blue) {
 	blue = static_cast<uint8_t>(color & 0xFF);
 }
 
-// Helper function to combine RGB components into a uint32_t color value
 uint32_t combineRGB(uint8_t red, uint8_t green, uint8_t blue) {
 	return (static_cast<uint32_t>(red) << 16) | (static_cast<uint32_t>(green) << 8) | static_cast<uint32_t>(blue);
 }
 
 
-// Function to find the mean color between 8 colors (uint32_t values)
 uint32_t findMeanColor2(uint32_t color1, uint32_t color2) {
 	uint8_t red1, green1, blue1;
 	uint8_t red2, green2, blue2;
 
-	// Extract RGB components from the two colors
 	extractRGB(color1, red1, green1, blue1);
 	extractRGB(color2, red2, green2, blue2);
 
-	// Find the average RGB values
 	uint8_t averageRed = static_cast<uint8_t>((red1 + red2) / 2);
 	uint8_t averageGreen = static_cast<uint8_t>((green1 + green2) / 2);
 	uint8_t averageBlue = static_cast<uint8_t>((blue1 + blue2) / 2);
 
-	// Combine RGB components to get the mean color
 	return combineRGB(averageRed, averageGreen, averageBlue);
 }
 
-// Function to find the mean color between 8 colors (uint32_t values)
 uint32_t findMeanColor16(uint32_t colors[16]) {
-	// Variables to store the sum of RGB components
 	uint32_t sumRed = 0, sumGreen = 0, sumBlue = 0;
 
-	// Calculate the sum of RGB components for all 8 colors
 	for (int i = 0; i < 8; ++i) {
 		uint8_t red, green, blue;
 		extractRGB(colors[i], red, green, blue);
@@ -234,12 +226,10 @@ uint32_t findMeanColor16(uint32_t colors[16]) {
 		sumBlue += blue;
 	}
 
-	// Find the average RGB values
 	uint8_t averageRed = static_cast<uint8_t>(sumRed / 16);
 	uint8_t averageGreen = static_cast<uint8_t>(sumGreen / 16);
 	uint8_t averageBlue = static_cast<uint8_t>(sumBlue / 16);
 
-	// Combine RGB components to get the mean color
 	return combineRGB(averageRed, averageGreen, averageBlue);
 }
 
@@ -454,7 +444,8 @@ void* decode_m45(const char* filepath, int* imgwidth, int* imgheight) {
 	DWORD fsize = GetFileSize(hFile, 0);
 
 	int sizeOfAllocation = fsize;
-	void* data = vismalloc(sizeOfAllocation, "Decoding Initial Buffer");
+	void* data = malloc(sizeOfAllocation);
+	if(!data) {return 0;}
 	memset(data, 0x00, sizeOfAllocation);
 	DWORD dwBytesRead = 0;
 	DWORD dwBytesWritten = 0;
@@ -476,9 +467,11 @@ void* decode_m45(const char* filepath, int* imgwidth, int* imgheight) {
 	if (width == 0) {
 		return 0;
 	}
+
 	int bitmapDataSize = numOfPixels * 4;
 
-	void* bitmapData = vismalloc(bitmapDataSize, "Decoding Buffer Stage 2");
+	void* bitmapData = malloc(bitmapDataSize);
+	if(!bitmapData) {return 0;}
 	memset(bitmapData, 0x00, bitmapDataSize);
 
 	int* bmp_ptr = (int*)bitmapData;
@@ -555,7 +548,8 @@ void* decode_m45(const char* filepath, int* imgwidth, int* imgheight) {
 	*imgwidth = desired_width;
 	*imgheight = desired_height;
 
-	void* resized_image_data = vismalloc(desired_width * desired_height * 4, "M45 Decode Final Resized Buffer");
+	void* resized_image_data = malloc(desired_width * desired_height * 4);
+	if(!resized_image_data) {return 0;}
 	memset(resized_image_data, 0x00, desired_width * desired_height * 4);
 	srand(time(0));
 	stbir_resize_uint8_srgb((unsigned char*)bitmapData, width, height, 0, (unsigned char*)resized_image_data, desired_width, desired_height, 0, STBIR_RGBA);

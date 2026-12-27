@@ -22,12 +22,12 @@ inline void FreeDatac(void*& b) {
 inline static void* vismalloc(size_t bytes, std::string taskdesc) {
 	void* data_ = malloc(bytes);
 	if(data_) return data_;
-	std::string errstr = "The task \"" + taskdesc + "\" failed to allocate a heap memory buffer!\nUsually this occurs when using very large images, especially with a x86 based executable.\nApplication will exit. You can find backups of the loaded image in the temporary files directory\n";
+	std::string errstr = "The task \"" + taskdesc + "\" failed to allocate a heap memory buffer!\nUsually this occurs when using very large images, especially with a x86 based executable.\nApplication will exit due to unintended behavior. You can find backups of the loaded image in the temporary files directory\n";
 	MessageBox(0, errstr.c_str(), "Fatal Error", MB_OK | MB_ICONERROR);
 	exit(0);
 	return nullptr;
 }
-		
+
 
 bool DwmDarken(HWND hwnd);
 bool DwmExtend(HWND hwnd, int topHeight);

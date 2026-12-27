@@ -42,7 +42,7 @@ void RenderToolbarContainer(GlobalParams* m) {
 
 	// First the blur
 	if (m->CoordTop <= (m->toolheight*m->uiscale)) {
-		blur_toolbar(m);
+    	gaussian_blur(m, m->width, m->toolheight, 4.0f, 0, 0);
 		dDrawFilledRectangle(m, 0, 1, m->width, m->toolheight-1, 0xFF0C0C0C, 0.65f);
 	} else {
 		dDrawFilledRectangle(m, 0, 1, m->width, m->toolheight-1, 0xFF100F0F, 1.0f);
@@ -109,6 +109,8 @@ void RenderToolbarButtons(GlobalParams* m, bool aeromode){
 	}
 }
 
+int chkstr = 0;
+
 void DrawVersion(GlobalParams* m, bool aeromode) {
 	// version
 	SwitchFont(m->OCRAExt);
@@ -129,6 +131,22 @@ void DrawVersion(GlobalParams* m, bool aeromode) {
 	} else {
 		PlaceString(m, 13, str.c_str(), m->width - 71, yloc, vcolor);
 	}	
+
+	if(chkstr == 0) {
+    	const char* renderer = (const char*)glGetString(GL_RENDERER);
+		
+    	if (renderer != nullptr && strstr(renderer, "GDI Generic") != nullptr) {
+			chkstr = 2;
+    	} else {
+			chkstr = 1;
+		}
+	}
+
+	if(chkstr == 2) {
+		SwitchFont(m->Verdana);
+		PlaceString(m, 14, "No GPU Hardware Detected. Running in safe mode", 10, m->height-24, 0x20FFFFFF);
+	}
+	
 }
 
 void RenderToolbar(GlobalParams* m, bool aeromode) {
@@ -237,9 +255,12 @@ void DrawMenu(GlobalParams* m) { // render menu draw menu
 	m->actmenuY = posY;
 
 	gaussian_blur(m, miX-2, miY-2, 4.0f, posX+1, posY+1);
-	dDrawRoundedFilledRectangle(m, posX, posY, miX, miY, 0xFF000000, 0.65f);
+	// container
+	DrawMenuShadow(posX + 2.0f, posY + 2.0f, miX, miY, 6.0f, 16.0f, 0.55f);
+	dDrawRoundedFilledRectangle(m, posX, posY, miX, miY, 0xFF000000, 0.45f);
 	dDrawDoubleBorder(m, posX, posY, miX, miY, 0xFF000000, 1.0f);
 	dDrawRoundedRectangle(m, posX+3, posY+3, miX-6, miY-6, 0xFFFF0000, 0.2f);
+
 
 	// mpos: mp
 
@@ -313,8 +334,7 @@ void RenderSlider(GlobalParams* m, Slider slider, POINT mPP, float position) {
 
 void DrawBottomFakeToolbar(GlobalParams* m) {
 
-	boxBlur(m, 15, 2, m->height - m->toolheight+1, m->toolheight-1);
-	
+    gaussian_blur(m, m->width, m->toolheight, 4.0f, 0, m->height-m->toolheight);
 
 	dDrawFilledRectangle(m, 0, m->height-m->toolheight+2, m->width, m->toolheight-2, 0xFF050505, 0.65f);
 	dDrawFilledRectangle(m, 0, m->height-m->toolheight+2, m->width, 1, 0xFFFFFFFF, 0.2f);

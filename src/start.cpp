@@ -253,7 +253,7 @@ LRESULT CALLBACK CheckEssential(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lpara
 			return 0;
 		}\
 		case WM_PAINT: {
-			RedrawSurface(&gp);
+			PerformRedraw(&gp);
 			return DefWindowProc(hwnd, msg, wparam, lparam);
 		}
 		case WM_SETFOCUS: {

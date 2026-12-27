@@ -95,7 +95,7 @@ void PerformDrawTextRealignment() {
 }
 
 std::string text = "Cosine64";
-std::string fontstring = "OCRAEXT.ttf";
+std::string fontstring = "Arial.ttf";
 
 uint32_t textColor = 0xFFFF80FF; // inverted
 uint32_t outlineColor = 0xFF000000; // global so we can save it
@@ -128,7 +128,8 @@ static void ApplyEffectToBuffer(void* fromBuffer, void* toBuffer) {
     memcpy(toBuffer, fromBuffer, m->imgwidth * m->imgheight * 4);
     opsPlaceStringBufferSoftware(m, m->sizetextvar, text.c_str(), m->locationXtextvar, m->locationYtextvar, InvertCC(textColor, true), toBuffer, m->imgwidth, m->imgheight, fromBuffer);
     
-    RedrawForce(m, true);
+    RedrawSurface(m, true);
+    InvalidateRect(m->hwnd, NULL, FALSE);
 }
 
 static void ConfirmEffect() {
@@ -197,7 +198,9 @@ void UpdateImage(GlobalParams* m) {
 void freeness() {
      m->drawtext_access_dialog_hwnd = 0;
     m->isImagePreview = false;
-    RedrawForce(m, true);
+
+    RedrawSurface(m, true);
+    InvalidateRect(m->hwnd, NULL, FALSE);
     if (m->imagepreview) {
         FreeData(m->imagepreview);
     }
@@ -249,7 +252,8 @@ static LRESULT CALLBACK DialogProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lp
 
             InitDialogControls(hwnd);
 
-            RedrawForce(m, true);
+            RedrawSurface(m, true);
+            InvalidateRect(m->hwnd, NULL, FALSE);
             didinit = true;
             UpdateImage(m);
             PerformDrawTextRealignment();

@@ -33,7 +33,7 @@ void PlaceFromAtlas(GlobalParams* m, GLAtlasTxt element, int sourceX, int source
 void boxBlur(GlobalParams* m, uint32_t kernelSize, int mode, int startOffset, int vsize);
 void gaussian_blur(GlobalParams* m, int lW, int lH, double sigma, uint32_t offX, uint32_t offY);
 
-void blur_toolbar(GlobalParams* m);
+void DrawMenuShadow(float x, float y, float w, float h, float radius, float blur, float alpha);
 
 void dDrawRoundedFilledRectangle(GlobalParams* m, int xloc, int yloc, int width, int height, uint32_t color, float opacity);
 

@@ -12,6 +12,7 @@
 #include "../effectdialog/headers/gaussian.h"
 #include "../effectdialog/headers/drawtext.h"
 #include "../resman.h"
+#include "../sound.h"
 
 void TurnOnLoad(GlobalParams* m);
 void TurnOffLoad(GlobalParams* m);

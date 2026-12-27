@@ -216,6 +216,11 @@ void performResize(GlobalParams* m, void** memory, int owidth, int oheight, int 
 
 void ResizeImageToSize(GlobalParams* m, int nwidth, int nheight) {
 
+	
+    if(!CheckOpenGLCompat(m, nwidth, nheight)) {
+        return;
+    }
+
 	createUndoStep(m, false);
 
 	TurnOnLoad(m);
@@ -538,7 +543,7 @@ bool AutoAdjustLevels(GlobalParams* m, uint32_t* buffer, double sigma) {
 		}
 	}
 
-	Beep(4000, 40);
+	PlayFromMemory(m->sfx_autoa.data, m->sfx_autoa.size);
 
 	TurnOffLoad(m);
 	return true;

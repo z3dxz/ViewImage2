@@ -3,6 +3,7 @@
 #include <cstdint>
 #include "vendor/stb_image_write.h"
 #include "headers/ops.hpp"
+#include "sound.h"
 
 static void PNGWriteCallback(void* context, void* data, int size)
 {
@@ -12,7 +13,8 @@ static void PNGWriteCallback(void* context, void* data, int size)
 
 bool CopyImageToClipboard(GlobalParams* m, void* imageData, int width, int height)
 {
-    Beep(3000, 40);
+    PlayFromMemory(m->sfx_copy.data, m->sfx_copy.size);
+    
 
     if (!imageData || width <= 0 || height <= 0)
         return false;
@@ -235,26 +237,37 @@ std::optional<uint32_t*> GetImageFromClipboard(GlobalParams* m, int& width, int&
 // paste
 bool PasteImageFromClipboard(GlobalParams* m) {
 
+    
+	int w, h;
+	std::optional<uint32_t*> d = GetImageFromClipboard(m, w, h);
+
+    if(!CheckOpenGLCompat(m, w, h)) {
+        return false;
+    }
+    
 	if(!m->imgdata) {
 		AllocateBlankImage(m, 0x00000000);
 	} else {
 		createUndoStep(m, false);
 	}
+
     TurnOnLoad(m);
 
-	int w, h;
-	std::optional<uint32_t*> d = GetImageFromClipboard(m, w, h);
 	
 	if(d.has_value()) {
 		if (d.value()) {
 			if (m->imgdata) {
 				FreeData(m->imgdata);
 			}
-			Beep(4000, 40);
+            
+            PlayFromMemory(m->sfx_paste.data, m->sfx_paste.size);
 
 			if(m->imgoriginaldata) {
 				FreeData(m->imgoriginaldata);
 			}
+
+            // undostep = 0
+            // but i don't do that! no undo here
 
 			m->imgdata = d.value();
 			m->imgwidth = w;
@@ -267,11 +280,11 @@ bool PasteImageFromClipboard(GlobalParams* m) {
 			autozoom(m);
 		}
 		else {
-			Beep(300, 90);
+            PlayFromMemory(m->sfx_pastefail.data, m->sfx_pastefail.size);
 		}
 	} else {
 		// already handled
-		Beep(4000, 40);
+        PlayFromMemory(m->sfx_pastefail.data, m->sfx_pastefail.size);
 	}
     TurnOffLoad(m);
 	return true;

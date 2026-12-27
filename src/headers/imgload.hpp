@@ -21,7 +21,6 @@ enum LoadImageResult {
 //void FreeCombineBuffer(GlobalParams* m);
 bool doIFSave(GlobalParams* m);
 
-std::string ReplaceBitmapAndMetrics(GlobalParams* m, void*& buffer, const char* standardPath, int* w, int* h);
 LoadImageResult OpenImageFromPath(GlobalParams* m, std::string kpath, bool isLeftRight);
 void PrepareOpenImage(GlobalParams* m);
 

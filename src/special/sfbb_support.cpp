@@ -19,12 +19,10 @@ const char* encodesfbb(const char* out_path, void* imgdata, int imgwidth, int im
     void* data = vismalloc(imgByteSize, "SFBB Initial Buffer for Encoding");
 
     if (!data) {
-        Beep(300, 300);
         return "sorry, no image data";
     }
 
     if (imgwidth > 65536 || imgheight > 65536) {
-        Beep(7000, 300);
         return "sorry, image width or height is too big";
     }
 

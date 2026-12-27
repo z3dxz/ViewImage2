@@ -315,13 +315,85 @@ void dDrawRoundedFilledRectangle(GlobalParams* m, int xloc, int yloc, int width,
     glDisableClientState(GL_VERTEX_ARRAY);
 }
 
+#include <math.h>
+
+void DrawMenuShadow(float x, float y, float w, float h, float radius, float blur, float alpha) {
+    const int segments = 8;
+    const int steps = 4;
+
+    static bool initialized = false;
+    static float dirX[4][segments + 1];
+    static float dirY[4][segments + 1];
+
+    if (!initialized) {
+        for (int corner = 0; corner < 4; ++corner) {
+            float startAngle = (corner - 2) * 1.57f;
+            for (int i = 0; i <= segments; ++i) {
+                float angle = startAngle + (1.57f * i) / segments;
+                dirX[corner][i] = cosf(angle);
+                dirY[corner][i] = sinf(angle);
+            }
+        }
+        initialized = true;
+    }
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_TEXTURE_2D);
+    glShadeModel(GL_SMOOTH);
+
+    float ix = x + radius;
+    float iy = y + radius;
+    float iw = w - radius * 2.0f;
+    float ih = h - radius * 2.0f;
+
+    glBegin(GL_QUADS);
+    glColor4f(0.0f, 0.0f, 0.0f, alpha);
+    glVertex2f(ix, iy);
+    glVertex2f(ix + iw, iy);
+    glVertex2f(ix + iw, iy + ih);
+    glVertex2f(ix, iy + ih);
+    glEnd();
+
+    float totalReach = radius + blur;
+    for (int s = 0; s < steps; s++) {
+        float t0 = (float)s / steps;
+        float t1 = (float)(s + 1) / steps;
+
+        float r0 = t0 * totalReach;
+        float r1 = t1 * totalReach;
+
+        float a0 = alpha * (1.0f - t0) * (1.0f - t0);
+        float a1 = alpha * (1.0f - t1) * (1.0f - t1);
+
+        glBegin(GL_TRIANGLE_STRIP);
+        for (int corner = 0; corner < 4; ++corner) {
+            float cx = (corner == 1 || corner == 2) ? (ix + iw) : ix;
+            float cy = (corner == 2 || corner == 3) ? (iy + ih) : iy;
+
+            for (int i = 0; i <= segments; ++i) {
+                float dx = dirX[corner][i];
+                float dy = dirY[corner][i];
+
+                glColor4f(0.0f, 0.0f, 0.0f, a0);
+                glVertex2f(cx + dx * r0, cy + dy * r0);
+
+                glColor4f(0.0f, 0.0f, 0.0f, a1);
+                glVertex2f(cx + dx * r1, cy + dy * r1);
+            }
+        }
+        glColor4f(0.0f, 0.0f, 0.0f, a0);
+        glVertex2f(ix - r0, iy);
+        glColor4f(0.0f, 0.0f, 0.0f, a1);
+        glVertex2f(ix - r1, iy);
+        glEnd();
+    }
+}
+
+
 void InitializeRenderOperations(GlobalParams* m) {
 }
 void DeInitializeRenderOperations(){
-}
-
-void blur_toolbar(GlobalParams* m) {
-    gaussian_blur_render(m, m->width, m->toolheight, 4.0f, 0, 0);
 }
 
 void gaussian_blur(GlobalParams* m, int lW, int lH, double sigma, uint32_t offX, uint32_t offY) {

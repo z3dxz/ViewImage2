@@ -165,6 +165,8 @@ void Move(GlobalParams *m, int increment){
 		return;
 	}
 
+	if(!m->imgdata || m->imgwidth < 1) return;
+
 	if(indexcheck(m) == IC_Fail) {
 		MessageBox(m->hwnd, "Directory failed to index", "Error", MB_ICONERROR);
 		indexedDir = "";
@@ -182,7 +184,7 @@ void Move(GlobalParams *m, int increment){
 			MessageBox(m->hwnd, "Directory is not indexed", "Error", MB_ICONERROR);
 			break;
 		case EndOfArray:
-			Beep(590, 50);
+			PlayFromMemory(m->sfx_eoa.data, m->sfx_eoa.size);
 			break;
 		default:
 			break;
@@ -196,73 +198,3 @@ void GoLeft(GlobalParams *m) {
 void GoRight(GlobalParams *m) {
 	Move(m, 1);
 }
-
-/*
-
-std::string GetPrevFilePath() {
-	
-	if (kvector.size() < 1) {
-		return "No";
-	}
-	std::string k = kvector[kvector.size() - 1];
-	kvector.pop_back();
-	return k;
-}
-*/
-
-// come back to fix the issue here with the file paths and crap
-
-/*
-
-std::string GetNextFilePath(const char* file_Path) {
-
-	 std::string imagePath = std::string(file_Path);
-	 std::string folderPath = imagePath.substr(0, imagePath.find_last_of("\\/"));
-	 std::string currentFileName = imagePath.substr(imagePath.find_last_of("\\/") + 1);
-	 bool foundCurrentFile = false;
-
-	 WIN32_FIND_DATAA fileData;
-	 HANDLE hFind;
-
-	 std::string searchPath = folderPath + "\\*.*";
-	 hFind = FindFirstFileA(searchPath.c_str(), &fileData);
-
-	 if (hFind != INVALID_HANDLE_VALUE)
-	 {
-		 do
-		 {
-			 if (!(fileData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
-			 {
-				 std::string fileName = fileData.cFileName;
-				 std::string extension = fileName.substr(fileName.find_last_of(".") + 1);
-				 std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char c){ return std::tolower(c); });
-
-				 if (extension == "svg" || extension == "m45" || extension == "irbo" || extension == "sfbb" || extension == "jpg" || extension == "jpeg" || extension == "png" || extension == "bmp" || extension == "gif")
-				 {
-					 if (foundCurrentFile)
-					 {
-						 std::wstring currentFileNameW = std::wstring(currentFileName.begin(), currentFileName.end());
-						 std::wstring fileNameW = std::wstring(fileName.begin(), fileName.end());
-						 if (StrCmpLogicalW(fileNameW.c_str(), currentFileNameW.c_str()) > 0)
-						 {
-							 std::string nextImagePath = folderPath + "\\" + fileName;
-							 FindClose(hFind);
-
-							 kvector.push_back(std::string(file_Path));
-							 return nextImagePath;
-						 }
-					 }
-					 if (fileName == currentFileName)
-					 {
-						 foundCurrentFile = true;
-					 }
-				 }
-			 }
-			 
-		 } while (FindNextFileA(hFind, &fileData) != 0);
-
-		 FindClose(hFind);
-	 }
-	 return "No";
-}
-*/

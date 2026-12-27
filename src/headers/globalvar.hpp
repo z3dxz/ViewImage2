@@ -7,6 +7,7 @@
 #include <freetype/freetype.h>
 #include <freetype/ftlcdfil.h>
 #include <GL/gl.h>
+#include "../resman.h"
 
 struct ToolbarButtonItem {
 	int indexX = 0;
@@ -89,7 +90,6 @@ struct GlobalParams {
 
 	// strings
 	std::string fpath;
-	std::string renderfpath;
 	std::string cd;
 
 	// size integers
@@ -255,6 +255,18 @@ struct GlobalParams {
 	POINT mpos;
 	POINT mrawpos;
 	POINT gmpos;
+
+	// sounds
+	
+	Resource sfx_aot1;
+	Resource sfx_aot2;
+	Resource sfx_appano;
+	Resource sfx_autoa;
+	Resource sfx_copy;
+	Resource sfx_delete;
+	Resource sfx_eoa;
+	Resource sfx_paste;
+	Resource sfx_pastefail;
 };	
 
 

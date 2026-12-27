@@ -176,6 +176,8 @@ void InitializeOpenGL(GlobalParams* m) {
 
     glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
     MakeCheckerboard();
+
+
 }
 
 void NewImgDataTxt(GlobalParams* m) {
@@ -302,6 +304,7 @@ void RedrawSurface(GlobalParams* m, bool image_update, ImageUpdateRgn rgn) {
     }
 }
 
+
 void RedrawForce(GlobalParams* m, bool image_update, ImageUpdateRgn rgn) {
     if(image_update && !rgn.valid) {
         region.all = true;
@@ -317,6 +320,29 @@ void RedrawForce(GlobalParams* m, bool image_update, ImageUpdateRgn rgn) {
 #ifndef GL_FUNC_ADD
 #define GL_FUNC_ADD 0x8006
 #endif
+
+
+bool CheckOpenGLCompat(GlobalParams* m, int width, int height) {
+    int gltxts;
+    glGetIntegerv(GL_MAX_TEXTURE_SIZE, &gltxts);
+
+    bool isTXT = true;
+	if(width > gltxts || height > gltxts) {
+        isTXT = false;
+	}
+
+    if(isTXT == false) {
+        int result = MessageBox(m->hwnd, "This image exceeds the maximum OpenGL texture size for your device. You might not be able to see it", "Are You Sure?", MB_YESNO | MB_ICONQUESTION);
+
+        if (result == IDYES) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    return true;
+}
 
 static clock_t start, end;
 void RedrawScene(GlobalParams* m) {
@@ -354,6 +380,9 @@ void RedrawScene(GlobalParams* m) {
     }
     
     DrawCheckerboard(m);
+    
+	if(!m->aeromode) dDrawFilledRectangle(m, 0, 0, m->width, m->toolheight, 0xFF161616, 1.0f);
+
     DrawImage(m);
     DrawGUI(m);
     SwapBuffers(m->hdc);

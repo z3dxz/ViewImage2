@@ -132,6 +132,16 @@ bool Initialization(GlobalParams* m, int argc, LPWSTR* argv) {
 	Resource resdmguide = GetResource("res/dmguide.png");
 	Resource rescrophandle = GetResource("res/cropicon.png");
 
+	m->sfx_aot1 = GetResource("res/sfx/aot1.wav");
+	m->sfx_aot2 = GetResource("res/sfx/aot2.wav");
+	m->sfx_appano = GetResource("res/sfx/appano.wav");
+	m->sfx_autoa = GetResource("res/sfx/autoa.wav");
+	m->sfx_copy = GetResource("res/sfx/copy.wav");
+	m->sfx_delete = GetResource("res/sfx/delete.wav");
+	m->sfx_eoa = GetResource("res/sfx/eoa.wav");
+	m->sfx_paste = GetResource("res/sfx/paste.wav");
+	m->sfx_pastefail = GetResource("res/sfx/pastefail.wav");
+
 	// sliders
 	m->brush_size_slider = {113, 14, 214, 31, &m->drawMenuOffsetX, &m->drawMenuOffsetY, false};
 	m->brush_opacity_slider = {318, 14, 405, 31, &m->drawMenuOffsetX, &m->drawMenuOffsetY, false};
@@ -527,12 +537,24 @@ int PerformCasedBasedOperation(GlobalParams* m, uint32_t id) {
 					MessageBox(m->hwnd, std::string("Can not delete file - Error: " + std::to_string(err)).c_str(), "Error", MB_OK | MB_ICONERROR);
 					return 0;
 				}
-				CHAR szPath[MAX_PATH];
-				GetModuleFileName(NULL, szPath, MAX_PATH);
+				
+				PlayFromMemory(m->sfx_delete.data, m->sfx_delete.size);
 
-				ShellExecute(NULL, "open", szPath, NULL, NULL, SW_SHOWNORMAL);
-
-				ExitProcess(0);
+				// sorry!
+				m->imgdata = 0;
+				m->imgwidth = 0;
+				m->imgheight = 0;
+				m->loading = false;
+				m->undoStep = 0;
+				m->undoData.clear();
+				m->drawmode = false;
+				TurnOffDraw(m);
+				clear_kvector();
+				m->fpath = "";
+				m->ProcessOfMakingUndoStep = 0;
+				m->isImagePreview = false;
+				m->shouldSaveShutdown = false;
+				m->eyedroppermode = false;
 			}
 		}
 		else {
@@ -1269,17 +1291,7 @@ void showMessageWhileProcessing(GlobalParams* m) {
 }
 
 uint32_t genrand() {
-	std::uint32_t min = 0;
-	std::uint32_t max = 4294967295;
-
-	// Initialize random number generation
-	std::random_device rd;
-	std::mt19937 gen(rd());
-	std::uniform_int_distribution<std::uint32_t> dis(min, max);
-
-	// Generate a random number
-	std::uint32_t random_number = dis(gen);
-	return random_number;
+	return rand();
 }
 
 bool goodbye(GlobalParams* m, uint32_t id) {
@@ -1311,15 +1323,18 @@ void PushUndo(GlobalParams* m, uint32_t* thisImage, uint32_t* thisOImage) {
 		if (!goodbye(m, lasto)) { m->ProcessOfMakingUndoStep = 0; return; }
 		m->undoData.pop_back();
 	}
-
+	
 	uint32_t imageID = genrand();
 	uint32_t imageIDo = genrand();
 
+
 	std::string path1 = m->undofolder + std::to_string(imageID) + "-" + m->name_primary+".bmp";
 	bool is = stbi_write_bmp(path1.c_str(), m->imgwidth, m->imgheight, 4, thisImage);
+
 	
 	std::string path2 = m->undofolder + std::to_string(imageIDo) + "-" + m->name_primary+".bmp";
 	bool is2 = stbi_write_bmp(path2.c_str(), m->imgwidth, m->imgheight, 4, thisOImage);
+
 
 	if (!is) {
 		MessageBox(m->hwnd, "Failed to create undo data package", "Oops", MB_OK | MB_ICONERROR);
@@ -1344,6 +1359,8 @@ void PushUndo(GlobalParams* m, uint32_t* thisImage, uint32_t* thisOImage) {
 
 	classUndo = true;
 	m->ProcessOfMakingUndoStep--;
+	
+
 }
 
 void createUndoStep(GlobalParams* m, bool async) {
@@ -1568,11 +1585,14 @@ void KeyDown(GlobalParams* m, WPARAM wparam, LPARAM lparam) {
 	if (wparam == 'V' && GetKeyState(VK_CONTROL) & 0x8000) {
 		
 		if (!PasteImageFromClipboard(m)) {
-			MessageBox(m->hwnd, "Error pasting the image from the clipboard. You used control+v.", "Bug Detected!", MB_OK | MB_ICONERROR);
+			MessageBox(m->hwnd, "Error pasting the image from the clipboard. You used CTRL+V.", "Error", MB_OK | MB_ICONERROR);
 		}
 		
 	}
 	
+	if (m->imgwidth < 1) {
+		return;
+	}
 
 	if (wparam == VK_LEFT) {
 		GoLeft(m);
@@ -1582,9 +1602,6 @@ void KeyDown(GlobalParams* m, WPARAM wparam, LPARAM lparam) {
 	}
 
 
-	if (m->imgwidth < 1) {
-		return;
-	}
 
 
 	if (wparam == VK_OEM_PLUS) { // WHY? (the plus sign or equals sign)
@@ -1784,7 +1801,8 @@ void RightDownCases(GlobalParams* m){
 				TurnOnLoad(m);
 				
 				memcpy(m->imgoriginaldata, m->imgdata, m->imgwidth*m->imgheight*4);
-				Beep(2000, 50);
+
+            	PlayFromMemory(m->sfx_appano.data, m->sfx_appano.size);
 
 				m->shouldSaveShutdown = true;
 
@@ -1814,7 +1832,7 @@ void RightDownCases(GlobalParams* m){
 						aot = false;
 					// nonreplace image
 						RedrawSurface(m);
-						Beep(1000, 100);
+            			PlayFromMemory(m->sfx_aot2.data, m->sfx_aot2.size);
 					}
 					else {
 						SetWindowPos(m->hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
@@ -1822,7 +1840,8 @@ void RightDownCases(GlobalParams* m){
 						aot = true;
 						// nonreplace image
 						RedrawSurface(m);
-						Beep(2000, 100);
+
+            			PlayFromMemory(m->sfx_aot1.data, m->sfx_aot1.size);
 					}
 					return true;
 				},27,14, &m->item_enabled, false // double tap bug
